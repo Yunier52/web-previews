@@ -1,37 +1,879 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Custom Web Design Concept Previews</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yunier — Web Design Studio, Concept Previews &amp; Free Tools</title>
+  <meta name="description" content="Fast, accessible, SEO-ready websites and 48-hour concept previews for local service businesses and creative studios. Flat-rate $250–$500 upgrades by Yunier." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none';" />
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #F6F5F0; color: #1A1D22; line-height: 1.6; }
-    main { max-width: 820px; margin: 3.5rem auto; padding: 0 1.5rem; }
-    h1 { font-size: 2rem; margin-bottom: 0.4rem; }
-    p { color: #525760; margin-bottom: 2rem; }
-    ul { list-style: none; padding: 0; display: grid; gap: 0.85rem; }
-    a { display: block; padding: 1.05rem 1.25rem; background: #FFFFFF; border: 1px solid #D8D4CA; border-radius: 8px; text-decoration: none; color: #1A1D22; font-weight: 600; }
-    a:hover { border-color: #1A1D22; }
-    span { display: block; font-size: 0.86rem; font-weight: 400; color: #525760; margin-top: 0.2rem; }
+    :root {
+      --bg: #F6F5F1;
+      --surface: #FFFFFF;
+      --surface-warm: #EFECE5;
+      --ink: #0B1117;
+      --ink-secondary: #3F4A59;
+      --ink-muted: #5A6577;
+      --line: rgba(11, 17, 23, 0.11);
+      --line-strong: rgba(11, 17, 23, 0.22);
+      --accent: #0F766E;
+      --accent-dark: #115E59;
+      --accent-soft: rgba(15, 118, 110, 0.08);
+      --brass: #9A4A0B;
+      --brass-soft: rgba(154, 74, 11, 0.09);
+      --font-serif: "Instrument Serif", "Playfair Display", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    body {
+      line-height: 1.6;
+      background-image: radial-gradient(rgba(11, 17, 23, 0.035) 1px, transparent 0);
+      background-size: 28px 28px;
+    }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+    }
+    .skip-link:focus { left: 16px; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 245, 241, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF !important;
+      font-weight: 600 !important;
+    }
+    .nav-cta:hover { background: var(--accent-dark); }
+
+    /* Hero — Asymmetric 7/5 Split */
+    .hero {
+      padding: 68px 0 56px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 40px;
+      align-items: end;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent-dark);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.65rem, 5.2vw, 4.35rem);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+    .hero-lead {
+      font-size: 17px;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--ink);
+      transition: background 150ms ease, transform 150ms ease;
+    }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--line-strong);
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .btn-secondary:hover { border-color: var(--ink); background: var(--surface-warm); }
+
+    /* Offer Ledger Card */
+    .offer-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .offer-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .offer-card-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+    .offer-price {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-dark);
+    }
+    .offer-list {
+      list-style: none;
+      display: grid;
+      gap: 13px;
+    }
+    .offer-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+      align-items: start;
+    }
+    .offer-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brass);
+      padding-top: 2px;
+    }
+
+    /* Section Header */
+    .section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.4vw, 2.8rem);
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+    }
+    .section-sub {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+      margin-top: 8px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .filter-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .result-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Preview Grid — Editorial Asymmetric 2-col */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    }
+    .preview-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(11, 17, 23, 0.06);
+    }
+    .preview-card.featured-span {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4F8F7 100%);
+      border-color: rgba(15, 118, 110, 0.30);
+    }
+    .preview-card.is-hidden { display: none; }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .card-cat {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .card-loc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-dark);
+    }
+
+    /* Asymmetric Feature Split: Free Tool + Digital Products */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .feature-box {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .feature-box.warm {
+      background: var(--surface-warm);
+    }
+    .feature-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-dark);
+      margin-bottom: 10px;
+    }
+    .feature-box.warm .feature-label { color: var(--brass); }
+    .feature-box h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 2rem;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+    .feature-box p {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+    .spec-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .spec-row span {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .feature-box.warm .spec-row span { background: #FFFFFF; }
+
+    /* Direct Contact CTA Band */
+    .cta-section {
+      padding: 68px 0 76px;
+    }
+    .cta-panel {
+      background: var(--ink);
+      color: #F6F5F1;
+      border-radius: var(--radius-lg);
+      padding: 44px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .cta-panel h2 {
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+    .cta-panel p {
+      color: #CBD5E1;
+      font-size: 15px;
+      max-width: 54ch;
+    }
+    .cta-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .btn-light {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+    .btn-light:hover { background: #E2E8F0; transform: translateY(-1px); }
+    .cta-email {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 40px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+    .footer-links a:hover { color: var(--ink); text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .split-grid, .cta-panel {
+        grid-template-columns: 1fr;
+      }
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding: 48px 0 40px; }
+      .cta-panel { padding: 32px 24px; }
+    }
+    @media (max-width: 520px) {
+      .container { padding: 0 18px; }
+      .nav-links { gap: 12px; }
+      .feature-box { padding: 24px 20px; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Web Design Concept Previews</h1>
-    <p>11 static concept previews crafted with verified public business details.</p>
-    <ul>
-      <li><a href="./ai-brand-film/">AI Brand Film<span>Mumbai — AI Brand Film Studio Concept Preview (v5)</span></a></li>
-      <li><a href="./absolutely-fine-concrete/">Absolutely Fine Concrete<span>Renton & King County, WA — Architectural & Decorative Concrete</span></a></li>
-      <li><a href="./asphalt-roadways/">Asphalt Roadways & Parking Lots, Inc.<span>Longmont, Boulder & Greeley, CO — Paving Since 1986</span></a></li>
-      <li><a href="./las-vegas-mobile-repair/">Las Vegas Mobile Repair<span>Las Vegas, NV — 7-Day Mobile Auto, RV & EV Mechanic</span></a></li>
-      <li><a href="./shinys-auto-detail/">Shiny's Auto Detail<span>Northwest Arkansas — Mobile Auto Detailing & Ceramic Coating</span></a></li>
-      <li><a href="./georgia-tree-company/">Georgia Tree Company<span>Alpharetta & North Metro Atlanta, GA — Tree Care & Removal</span></a></li>
-      <li><a href="./chicago-moving-storage/">Chicago Moving & Storage Inc.<span>Chicago, IL — Family-Owned Local Moving Since 1999</span></a></li>
-      <li><a href="./mw-lawn-landscape/">MW Lawn & Landscape<span>Olathe & Johnson County, KS — Lawn Care & Landscaping Since 2000</span></a></li>
-      <li><a href="./prime-tree-landscape/">Prime Tree and Landscape<span>Blacksburg & Christiansburg, VA — Tree Removal, Trimming & Hardscaping</span></a></li>
-      <li><a href="./tk-roofing-gutters/">TK Roofing & Gutters<span>Stark, Summit & Medina Counties, OH — Certified Roofers Since 2003</span></a></li>
-      <li><a href="./reliable-roofing-ny/">Reliable Roofing Co., Inc.<span>Rye & Westchester County, NY — Slate Repair & Roofing Since 1962</span></a></li>
-    </ul>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">YN</span>
+        <span>Yunier Web Studio</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#previews">Concept Previews</a>
+        <a href="#tools">Free ROI Tool</a>
+        <a href="#products">Digital Assets</a>
+        <a class="nav-cta" href="mailto:ydelgadogutierrez6@gmail.com?subject=48-Hour%20Website%20Concept%20Preview%20Request">Request Preview</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-kicker">Independent Web Design Studio · Flat-Rate Upgrades</p>
+          <h1>Fast, accessible websites built to turn local traffic into calls.</h1>
+          <p class="hero-lead">
+            I design and hand-code mobile-first landing pages and full site upgrades for local service businesses, trades, and creative studios—with zero bloated page builders, clean SEO markup, and a live concept preview before you commit.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="mailto:ydelgadogutierrez6@gmail.com?subject=48-Hour%20Website%20Concept%20Preview%20Request">Request a Free Concept Preview</a>
+            <a class="btn-secondary" href="#previews">Explore 11 Live Previews</a>
+          </div>
+        </div>
+
+        <aside class="offer-card" aria-label="Studio offer summary">
+          <div class="offer-card-head">
+            <span class="offer-card-title">Flat-Rate Website Upgrades</span>
+            <span class="offer-price">$250–$500</span>
+          </div>
+          <ul class="offer-list">
+            <li><span class="offer-num">01</span><span><strong>48-hour concept preview</strong> built around your real services, city, and phone number.</span></li>
+            <li><span class="offer-num">02</span><span><strong>Mobile-first &amp; WCAG AA accessible</strong> with tap-to-call actions and LocalBusiness SEO schema.</span></li>
+            <li><span class="offer-num">03</span><span><strong>Zero monthly lock-in</strong> — clean static HTML/CSS/JS you own completely and can host anywhere for free.</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="previews" aria-labelledby="previews-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="previews-heading">Live Concept Previews</h2>
+            <p class="section-sub">
+              11 standalone static concept previews built with verified public business details. Every build is tested across desktop and mobile viewports.
+            </p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Filter concept previews by category">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (11)</button>
+            <button type="button" class="filter-btn" data-filter="trade" aria-pressed="false">Home &amp; Trade (7)</button>
+            <button type="button" class="filter-btn" data-filter="auto" aria-pressed="false">Auto &amp; Moving (3)</button>
+            <button type="button" class="filter-btn" data-filter="studio" aria-pressed="false">Creative Studio (1)</button>
+          </div>
+        </div>
+
+        <p class="result-meta" id="previewCount" aria-live="polite">Showing 11 of 11 live previews</p>
+
+        <div class="preview-grid" id="previewGrid">
+          <a class="preview-card featured-span" href="./ai-brand-film/" data-category="studio">
+            <div class="card-top">
+              <span class="card-index">01 / STUDIO SHOWCASE</span>
+              <span class="card-cat">Creative Studio</span>
+            </div>
+            <div>
+              <h3 class="card-title">AI Brand Film</h3>
+              <p class="card-loc">Mumbai — Editorial AI Brand Film Studio Concept Preview (v5, optimized WebP &amp; WCAG AA)</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live concept preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./absolutely-fine-concrete/" data-category="trade">
+            <div class="card-top">
+              <span class="card-index">02</span>
+              <span class="card-cat">Home &amp; Trade</span>
+            </div>
+            <div>
+              <h3 class="card-title">Absolutely Fine Concrete</h3>
+              <p class="card-loc">Renton &amp; King County, WA — Architectural &amp; Decorative Concrete</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./asphalt-roadways/" data-category="trade">
+            <div class="card-top">
+              <span class="card-index">03</span>
+              <span class="card-cat">Home &amp; Trade</span>
+            </div>
+            <div>
+              <h3 class="card-title">Asphalt Roadways &amp; Parking Lots, Inc.</h3>
+              <p class="card-loc">Longmont, Boulder &amp; Greeley, CO — Paving Since 1986</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./las-vegas-mobile-repair/" data-category="auto">
+            <div class="card-top">
+              <span class="card-index">04</span>
+              <span class="card-cat">Auto &amp; Moving</span>
+            </div>
+            <div>
+              <h3 class="card-title">Las Vegas Mobile Repair</h3>
+              <p class="card-loc">Las Vegas, NV — 7-Day Mobile Auto, RV &amp; EV Mechanic</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./shinys-auto-detail/" data-category="auto">
+            <div class="card-top">
+              <span class="card-index">05</span>
+              <span class="card-cat">Auto &amp; Moving</span>
+            </div>
+            <div>
+              <h3 class="card-title">Shiny's Auto Detail</h3>
+              <p class="card-loc">Northwest Arkansas — Mobile Auto Detailing &amp; Ceramic Coating</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./georgia-tree-company/" data-category="trade">
+            <div class="card-top">
+              <span class="card-index">06</span>
+              <span class="card-cat">Home &amp; Trade</span>
+            </div>
+            <div>
+              <h3 class="card-title">Georgia Tree Company</h3>
+              <p class="card-loc">Alpharetta &amp; North Metro Atlanta, GA — Tree Care &amp; Removal</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./chicago-moving-storage/" data-category="auto">
+            <div class="card-top">
+              <span class="card-index">07</span>
+              <span class="card-cat">Auto &amp; Moving</span>
+            </div>
+            <div>
+              <h3 class="card-title">Chicago Moving &amp; Storage Inc.</h3>
+              <p class="card-loc">Chicago, IL — Family-Owned Local Moving Since 1999</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./mw-lawn-landscape/" data-category="trade">
+            <div class="card-top">
+              <span class="card-index">08</span>
+              <span class="card-cat">Home &amp; Trade</span>
+            </div>
+            <div>
+              <h3 class="card-title">MW Lawn &amp; Landscape</h3>
+              <p class="card-loc">Olathe &amp; Johnson County, KS — Lawn Care &amp; Landscaping Since 2000</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./prime-tree-landscape/" data-category="trade">
+            <div class="card-top">
+              <span class="card-index">09</span>
+              <span class="card-cat">Home &amp; Trade</span>
+            </div>
+            <div>
+              <h3 class="card-title">Prime Tree and Landscape</h3>
+              <p class="card-loc">Blacksburg &amp; Christiansburg, VA — Tree Removal, Trimming &amp; Hardscaping</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./tk-roofing-gutters/" data-category="trade">
+            <div class="card-top">
+              <span class="card-index">10</span>
+              <span class="card-cat">Home &amp; Trade</span>
+            </div>
+            <div>
+              <h3 class="card-title">TK Roofing &amp; Gutters</h3>
+              <p class="card-loc">Stark, Summit &amp; Medina Counties, OH — Certified Roofers Since 2003</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+
+          <a class="preview-card" href="./reliable-roofing-ny/" data-category="trade">
+            <div class="card-top">
+              <span class="card-index">11</span>
+              <span class="card-cat">Home &amp; Trade</span>
+            </div>
+            <div>
+              <h3 class="card-title">Reliable Roofing Co., Inc.</h3>
+              <p class="card-loc">Rye &amp; Westchester County, NY — Slate Repair &amp; Roofing Since 1962</p>
+            </div>
+            <div class="card-foot">
+              <span>Open live preview</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tools" aria-labelledby="tools-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="tools-heading">Free Tools &amp; Digital Products</h2>
+            <p class="section-sub">
+              Browser-native utilities and digital asset packs built with the same clean engineering standard.
+            </p>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <article class="feature-box">
+            <div>
+              <p class="feature-label">Free Interactive Tool</p>
+              <h3>B2B Lead Scorer &amp; Automation ROI Calculator</h3>
+              <p>
+                Paste a CSV of incoming leads to clean duplicates, filter invalid emails, score buying intent (Hot / Warm / Nurture), and estimate monthly hours saved and automation payback—100% locally in your browser with zero uploads or tracking.
+              </p>
+              <div class="spec-row">
+                <span>100% Offline Engine</span>
+                <span>CSV Export</span>
+                <span>Zero Sign-Up</span>
+              </div>
+            </div>
+            <div>
+              <a class="btn-primary" href="https://yunier52.github.io/web-previews/roi-calculator/">Launch ROI Calculator →</a>
+            </div>
+          </article>
+
+          <article class="feature-box warm" id="products">
+            <div>
+              <p class="feature-label">Digital Products &amp; Game Assets</p>
+              <h3>UI Kits &amp; Game Asset Packs on itch.io</h3>
+              <p>
+                Browse ready-to-use game interface kits, tactile icons, and digital developer assets published directly on the YunierUI storefront.
+              </p>
+              <div class="spec-row">
+                <span>Instant Download</span>
+                <span>Commercial-Ready</span>
+              </div>
+            </div>
+            <div>
+              <a class="btn-secondary" href="https://yunierui.itch.io/" rel="noopener noreferrer" target="_blank">Visit yunierui.itch.io ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="cta-panel">
+          <div>
+            <h2 id="contact-heading">Want a 48-hour concept preview for your business?</h2>
+            <p>
+              Send your current website URL (or business name and city). I will reply directly with a clear flat-rate quote ($250–$500) and timeline—no agency layers or retainer contracts.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn-light" href="mailto:ydelgadogutierrez6@gmail.com?subject=Free%2048-Hour%20Concept%20Preview%20Request">Email Yunier Directly →</a>
+            <span class="cta-email">ydelgadogutierrez6@gmail.com</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Yunier Web Studio · Concept previews built with verified public business details.</span>
+      <div class="footer-links">
+        <a href="./roi-calculator/">ROI Calculator</a>
+        <a href="https://yunierui.itch.io/" rel="noopener noreferrer" target="_blank">itch.io Store</a>
+        <a href="mailto:ydelgadogutierrez6@gmail.com">ydelgadogutierrez6@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll(".filter-btn"));
+      const cards = Array.from(document.querySelectorAll("#previewGrid .preview-card"));
+      const countEl = document.getElementById("previewCount");
+      const total = cards.length;
+
+      function applyFilter(category) {
+        let visible = 0;
+        for (const card of cards) {
+          const match = category === "all" || card.dataset.category === category;
+          card.classList.toggle("is-hidden", !match);
+          if (match) visible += 1;
+        }
+        for (const btn of buttons) {
+          btn.setAttribute("aria-pressed", btn.dataset.filter === category ? "true" : "false");
+        }
+        if (countEl) {
+          countEl.textContent = "Showing " + visible + " of " + total + " live previews";
+        }
+      }
+
+      for (const btn of buttons) {
+        btn.addEventListener("click", function () {
+          applyFilter(btn.dataset.filter || "all");
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

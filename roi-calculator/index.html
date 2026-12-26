@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Free offline B2B lead scorer, CSV deduplicator, and automation ROI calculator. Runs 100% locally in your browser with zero tracking." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none';" />
+  <title>ForgeBit — B2B Lead Scorer &amp; Automation ROI Studio</title>
+  <style>
+    :root {
+      --bg: #F6F5F1;
+      --surface: #FFFFFF;
+      --surface-subtle: #F0EFEA;
+      --ink: #0B1117;
+      --ink-secondary: #475569;
+      --ink-muted: #475569;
+      --line: rgba(11, 17, 23, 0.10);
+      --line-strong: rgba(11, 17, 23, 0.18);
+      --accent: #0D665F;
+      --accent-dark: #0B4F4A;
+      --accent-soft: rgba(15, 118, 110, 0.10);
+      --amber: #8A3F06;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --hot-bg: #FEF2F2;
+      --hot-ink: #B91C1C;
+      --warm-bg: #FFFBEB;
+      --warm-ink: #8A3F06;
+      --nurture-bg: #F1F5F9;
+      --nurture-ink: #475569;
+      --font-serif: "Instrument Serif", "Playfair Display", Georgia, serif;
+      --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body { line-height: 1.55; padding-bottom: 64px; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .topbar {
+      background: rgba(246, 245, 241, 0.90);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      position: sticky; top: 0; z-index: 30;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+    .topbar-inner {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--ink); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    }
+    .hub-back { font-size: 13px; font-weight: 600; color: var(--accent-dark); text-decoration: none; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(15, 118, 110, 0.28); background: rgba(15, 118, 110, 0.06); white-space: nowrap; }
+    .hub-back:hover, .hub-back:focus-visible { background: var(--accent); color: #fff; border-color: var(--accent); outline: none; }
+    .brand-title { font-weight: 700; font-size: 14.5px; letter-spacing: -0.015em; }
+    .brand-tag {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-dark);
+    }
+    .privacy-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--ink-secondary);
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--line);
+    }
+
+    .hero {
+      padding: 36px 0 28px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(38px, 4.2vw, 52px);
+      font-weight: 400; line-height: 1.02; letter-spacing: -0.02em;
+      max-width: 720px; color: var(--ink);
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero-sub {
+      font-size: 14px; color: var(--ink-secondary); max-width: 440px; line-height: 1.6;
+    }
+
+    .workspace {
+      display: grid; grid-template-columns: 420px 1fr; gap: 24px; align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 2px rgba(11,17,23,0.03), 0 12px 32px rgba(11,17,23,0.03);
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .card-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 15px; font-weight: 700; letter-spacing: -0.015em;
+    }
+    .card-title svg { color: var(--accent); }
+    .est-badge {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 3px 8px; border-radius: 6px;
+      background: var(--amber-soft); color: var(--amber);
+    }
+    .card-body { padding: 22px 24px; }
+
+    .slider-group { margin-bottom: 16px; }
+    .slider-row {
+      display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .slider-row label { color: var(--ink-secondary); font-weight: 500; }
+    .slider-val { font-family: var(--font-mono); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      width: 100%; height: 6px; border-radius: 999px;
+      appearance: none; background: #E2E8F0; outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--ink); border: 3px solid #fff;
+      box-shadow: 0 1px 4px rgba(11,17,23,0.35); cursor: pointer;
+    }
+
+    .roi-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      margin-top: 18px; margin-bottom: 16px;
+    }
+    .metric-box {
+      padding: 13px 15px; border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+    .metric-box.primary {
+      background: var(--ink); color: #fff; border-color: var(--ink);
+    }
+    .metric-k { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.72; margin-bottom: 4px; }
+    .metric-v { font-family: var(--font-mono); font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .metric-box.primary .metric-v { color: #5EEAD4; }
+
+    .viz-box {
+      padding: 14px 16px; border-radius: var(--radius-md);
+      border: 1px solid var(--line); background: #FAFAF8;
+    }
+    .viz-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .bar-track {
+      height: 10px; border-radius: 999px; background: #E2E8F0; overflow: hidden; display: flex;
+    }
+    .bar-labor { background: var(--accent); height: 100%; transition: width 0.25s ease; }
+    .bar-pipe { background: #D97706; height: 100%; transition: width 0.25s ease; }
+    .viz-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--ink-muted); }
+    .dot-l, .dot-p { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+    .dot-l { background: var(--accent); }
+    .dot-p { background: #D97706; }
+    .disclaimer { font-size: 11.5px; color: var(--ink-muted); margin-top: 12px; line-height: 1.5; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: var(--radius-sm);
+      font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-subtle); }
+    .btn-dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-dark:hover { background: #1E293B; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover { background: var(--accent-dark); }
+
+    textarea#csvInput {
+      width: 100%; height: 116px; resize: vertical;
+      font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
+      padding: 12px 14px; border-radius: var(--radius-md);
+      border: 1px solid var(--line-strong); background: #FAFAF8; color: var(--ink);
+      outline: none; margin-bottom: 16px;
+    }
+    textarea#csvInput:focus { border-color: var(--accent); background: #fff; }
+
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 16px;
+    }
+    .stat-cell {
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--surface-subtle); border: 1px solid var(--line);
+    }
+    .stat-k { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+    .stat-v { font-family: var(--font-mono); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .stat-v.hot { color: var(--hot-ink); }
+    .stat-v.warm { color: var(--warm-ink); }
+    .stat-v.good { color: var(--accent); }
+
+    .table-wrap {
+      border: 1px solid var(--line); border-radius: var(--radius-md); overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      text-align: left; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--ink-muted); background: var(--surface-subtle);
+      padding: 10px 14px; border-bottom: 1px solid var(--line);
+    }
+    tbody td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #FAFAF8; }
+    .lead-name { font-weight: 600; color: var(--ink); }
+    .lead-email { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); }
+    .score-num { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tier-badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase;
+    }
+    .tier-hot { background: var(--hot-bg); color: var(--hot-ink); }
+    .tier-warm { background: var(--warm-bg); color: var(--warm-ink); }
+    .tier-nurture { background: var(--nurture-bg); color: var(--nurture-ink); }
+    .reasons-text { font-size: 12px; color: var(--ink-secondary); max-width: 240px; }
+
+    @media (max-width: 1060px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .container { padding: 0 16px; }
+      .stats-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .privacy-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand"><a class="hub-back" href="../">← Studio Hub</a>
+        <span class="brand-mark">FB</span>
+        <span class="brand-title">ForgeBit Automation Studio</span>
+        <span class="brand-tag">v2.0 · Offline Engine</span>
+      </div>
+      <div class="privacy-pill"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+  <path d="m9 12 2 2 4-4" />
+</svg> 100% Client-Side · Zero Data Uploaded</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Quantify workflow ROI &amp; <em>score B2B leads</em> in seconds.</h1>
+      <p class="hero-sub">
+        Deterministic browser parity with ForgeBit’s Python <code>lead_cleaner.py</code> pipeline: deduplicate CSV imports, normalize phones, score purchase intent, and model automation payback locally.
+      </p>
+    </section>
+
+    <div class="workspace">
+      <section class="card" aria-label="Automation ROI Calculator">
+        <div class="card-head">
+          <div class="card-title"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 5H3" />
+  <path d="M12 19H3" />
+  <path d="M14 3v4" />
+  <path d="M16 17v4" />
+  <path d="M21 12h-9" />
+  <path d="M21 19h-5" />
+  <path d="M21 5h-7" />
+  <path d="M8 10v4" />
+  <path d="M8 12H3" />
+</svg> Automation ROI Model</div>
+          <span class="est-badge">Illustrative Estimate</span>
+        </div>
+        <div class="card-body">
+          <div class="slider-group">
+            <div class="slider-row"><label for="leadsPerWeek">Inbound Leads / Week</label><span class="slider-val" id="valLeads">40 / wk</span></div>
+            <input type="range" id="leadsPerWeek" min="5" max="250" step="5" value="40" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-row"><label for="manualHours">Manual Ops Hours / Week</label><span class="slider-val" id="valHours">6 hrs</span></div>
+            <input type="range" id="manualHours" min="1" max="30" step="1" value="6" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-row"><label for="hourlyRate">Blended Team Rate</label><span class="slider-val" id="valRate">$45 / hr</span></div>
+            <input type="range" id="hourlyRate" min="15" max="150" step="5" value="45" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-row"><label for="dealValue">Average Closed Deal</label><span class="slider-val" id="valDeal">$1,500</span></div>
+            <input type="range" id="dealValue" min="250" max="10000" step="250" value="1500" />
+          </div>
+          <div class="slider-group" style="margin-bottom:0;">
+            <div class="slider-row"><label for="closeRate">Current Close Rate</label><span class="slider-val" id="valClose">15%</span></div>
+            <input type="range" id="closeRate" min="2" max="50" step="1" value="15" />
+          </div>
+
+          <div class="roi-grid">
+            <div class="metric-box primary">
+              <div class="metric-k">Est. Labor Saved / Mo</div>
+              <div class="metric-v" id="outLaborSaved">$818</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-k">Hours Reclaimed / Mo</div>
+              <div class="metric-v" id="outHoursSaved">18.2 hrs</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-k">Modeled Pipeline Lift</div>
+              <div class="metric-v" id="outRecovered">$5,196</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-k">$29 Kit Payback</div>
+              <div class="metric-v" id="outPayback">1.1 days</div>
+            </div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-head">
+              <span>Monthly Value Composition</span>
+              <span id="outTotalImpact" style="font-family:var(--font-mono);color:var(--accent);">$6,014 / mo</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-labor" id="barLabor" style="width:14%;"></div>
+              <div class="bar-pipe" id="barPipe" style="width:86%;"></div>
+            </div>
+            <div class="viz-legend">
+              <span><i class="dot-l"></i>Direct Labor Savings (70% automated)</span>
+              <span><i class="dot-p"></i>Faster-Response Lift (+2% capture)</span>
+            </div>
+          </div>
+
+          <p class="disclaimer">
+            All ROI figures are deterministic scenario models based on your inputs—not guaranteed income.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="B2B CSV Lead Cleaner and Scorer">
+        <div class="card-head">
+          <div class="card-title"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <ellipse cx="12" cy="5" rx="9" ry="3" />
+  <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+  <path d="M3 12a9 3 0 0 0 18 0" />
+</svg> Live CSV Lead Cleaner &amp; Intent Scorer</div>
+          <span class="brand-tag">Matches lead_cleaner.py</span>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="btn-group">
+              <button type="button" class="btn btn-dark" id="btnSample"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="M20 2v4" />
+  <path d="M22 4h-4" />
+  <circle cx="4" cy="20" r="2" />
+</svg> Load Synthetic Sample</button>
+              <label class="btn" for="fileUpload"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 3v12" />
+  <path d="m17 8-5-5-5 5" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+</svg> Upload CSV</label>
+              <input type="file" id="fileUpload" accept=".csv,text/csv" style="display:none;" />
+              <button type="button" class="btn" id="btnClear"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+</svg> Clear</button>
+            </div>
+            <button type="button" class="btn btn-accent" id="btnExport"><svg aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</svg> Export Cleaned CSV</button>
+          </div>
+
+          <textarea id="csvInput" spellcheck="false" aria-label="CSV input"></textarea>
+
+          <div class="stats-strip">
+            <div class="stat-cell"><div class="stat-k">Raw Rows</div><div class="stat-v" id="stRaw">0</div></div>
+            <div class="stat-cell"><div class="stat-k">Valid Leads</div><div class="stat-v good" id="stValid">0</div></div>
+            <div class="stat-cell"><div class="stat-k">Duplicates</div><div class="stat-v" id="stDupes">0</div></div>
+            <div class="stat-cell"><div class="stat-k">Invalid</div><div class="stat-v" id="stInvalid">0</div></div>
+            <div class="stat-cell"><div class="stat-k">Hot (70+)</div><div class="stat-v hot" id="stHot">0</div></div>
+            <div class="stat-cell"><div class="stat-k">Warm (40+)</div><div class="stat-v warm" id="stWarm">0</div></div>
+          </div>
+
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scored leads table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Contact</th>
+                  <th>Company &amp; Phone</th>
+                  <th>Budget</th>
+                  <th>Score</th>
+                  <th>Tier</th>
+                  <th>Scoring Signals</th>
+                </tr>
+              </thead>
+              <tbody id="leadTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FREE_DOMAINS = new Set([
+  "gmail.com","yahoo.com","outlook.com","hotmail.com","icloud.com",
+  "proton.me","protonmail.com","aol.com","live.com"
+]);
+const HIGH_INTENT_KEYWORDS = [
+  "demo","pricing","proposal","urgent","enterprise","quote","budget","timeline"
+];
+
+const SYNTHETIC_SAMPLE_CSV = `full_name,email,phone,company,budget,company_size,source,message
+  Elena Rostova , ELENA@APEXLOGISTICS.EXAMPLE.COM , (415) 555-0192 , Apex Logistics , 12000 , 85 , website_form , "Need an enterprise demo and proposal this week"
+Marcus Vance,marcus.vance@gmail.com,555-0148,Freelance Studio,800,3,referral,"Just browsing your services"
+Elena Rostova,elena@apexlogistics.example.com,,Apex Logistics,12000,85,website_form,"Duplicate entry"
+Priya Patel,priya@northstarhealth.example.com,+1 312 555 0114,Northstar Health,4500,32,linkedin,"Looking for pricing and timeline for Q1 rollout"
+bad-email-row,not-an-email,555-0000,Broken Corp,5000,20,csv_import,"Should be dropped"
+David Kim,dkim@cloudforge.example.com,212-555-0183,CloudForge IO,2500,14,webinar,"Can you send a quote for 3 automated workflows?"
+Sofia Morales,sofia.m@yahoo.com,305-555-0166,,1600,8,contact_form,"Interested in automating client follow-ups"`;
+
+function normalizePhone(raw, defaultCountry = "+1") {
+  const cleaned = String(raw || "").trim().replace(/[^\d+]/g, "");
+  if (!cleaned) return "";
+  if (cleaned.startsWith("+")) return cleaned;
+  if (cleaned.length === 10 && defaultCountry) return defaultCountry + cleaned;
+  if (cleaned.length === 11 && cleaned.startsWith("1") && defaultCountry === "+1") return "+" + cleaned;
+  return "+" + cleaned;
+}
+
+function parseNumber(raw) {
+  const text = String(raw || "").replace(/[^\d.]/g, "");
+  if (!text) return 0;
+  const val = parseFloat(text);
+  return Number.isFinite(val) ? Math.trunc(val) : 0;
+}
+
+function scoreLead(budget, companySize, isBiz, message) {
+  let score = 0;
+  const reasons = [];
+  if (budget >= 5000) {
+    score += 35; reasons.push("Budget >= $5k (+35)");
+  } else if (budget >= 1500) {
+    score += 20; reasons.push("Budget $1.5k-$4.9k (+20)");
+  }
+  if (companySize >= 50) {
+    score += 25; reasons.push("50+ employees (+25)");
+  } else if (companySize >= 10) {
+    score += 15; reasons.push("10-49 employees (+15)");
+  }
+  if (isBiz) {
+    score += 15; reasons.push("Business email (+15)");
+  }
+  const msgLower = String(message || "").toLowerCase();
+  if (HIGH_INTENT_KEYWORDS.some(kw => msgLower.includes(kw))) {
+    score += 25; reasons.push("High-intent keywords (+25)");
+  }
+  const tier = score >= 70 ? "hot" : score >= 40 ? "warm" : "nurture";
+  return { score, tier, reasons };
+}
+
+function completeness(row) {
+  return Object.values(row).filter(v => !["", "0", "false"].includes(String(v).trim())).length;
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { field += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { field += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(field); field = ""; }
+      else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+        if (ch === '\r') i++;
+        row.push(field); rows.push(row); row = []; field = "";
+      } else if (ch === '\r') {
+        row.push(field); rows.push(row); row = []; field = "";
+      } else { field += ch; }
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  const nonEmpty = rows.filter(r => r.some(c => c.trim() !== ""));
+  if (nonEmpty.length < 2) return [];
+  const headers = nonEmpty[0].map(h => h.replace(/^\uFEFF/, "").trim().toLowerCase());
+  return nonEmpty.slice(1).map(r => {
+    const obj = {};
+    headers.forEach((h, idx) => { if (h) obj[h] = (r[idx] || "").trim(); });
+    return obj;
+  });
+}
+
+function cleanAndScoreCSV(csvText) {
+  const rawRows = parseCSV(csvText);
+  const byEmail = new Map();
+  let invalidRows = 0, duplicatesRemoved = 0;
+
+  for (const raw of rawRows) {
+    const email = (raw.email || "").toLowerCase();
+    if (!EMAIL_RE.test(email)) { invalidRows++; continue; }
+    const domain = email.includes("@") ? email.split("@")[1] : "";
+    const isBiz = Boolean(domain && !FREE_DOMAINS.has(domain));
+    const fullName = (raw.full_name || raw.name || "").split(/\s+/).filter(Boolean).join(" ");
+    const parts = fullName ? fullName.split(" ") : [];
+    const firstName = parts[0] || "";
+    const lastName = parts.slice(1).join(" ");
+    const company = raw.company || (isBiz ? domain.split(".")[0].charAt(0).toUpperCase() + domain.split(".")[0].slice(1) : "");
+    const phone = normalizePhone(raw.phone || "");
+    const budget = parseNumber(raw.budget || 0);
+    const companySize = parseNumber(raw.company_size || raw.employees || 0);
+    const source = raw.source || "csv_import";
+    const message = raw.message || "";
+    const { score, tier, reasons } = scoreLead(budget, companySize, isBiz, message);
+
+    const cleaned = {
+      full_name: fullName || "Unknown Contact",
+      first_name: firstName,
+      last_name: lastName,
+      email,
+      domain,
+      is_business_domain: String(isBiz),
+      phone,
+      company,
+      budget,
+      company_size: companySize,
+      source,
+      message,
+      score,
+      tier,
+      score_reasons: reasons.join("; ")
+    };
+
+    if (byEmail.has(email)) {
+      duplicatesRemoved++;
+      if (completeness(cleaned) > completeness(byEmail.get(email))) {
+        byEmail.set(email, cleaned);
+      }
+    } else {
+      byEmail.set(email, cleaned);
+    }
+  }
+
+  const leads = Array.from(byEmail.values()).sort((a, b) => b.score - a.score || a.email.localeCompare(b.email));
+  return { rawCount: rawRows.length, leads, duplicatesRemoved, invalidRows };
+}
+
+let lastCleanedLeads = [];
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderLeads() {
+  const res = cleanAndScoreCSV(document.getElementById("csvInput").value);
+  lastCleanedLeads = res.leads;
+  document.getElementById("stRaw").textContent = res.rawCount;
+  document.getElementById("stValid").textContent = res.leads.length;
+  document.getElementById("stDupes").textContent = res.duplicatesRemoved;
+  document.getElementById("stInvalid").textContent = res.invalidRows;
+  document.getElementById("stHot").textContent = res.leads.filter(l => l.tier === "hot").length;
+  document.getElementById("stWarm").textContent = res.leads.filter(l => l.tier === "warm").length;
+
+  const tbody = document.getElementById("leadTableBody");
+  if (!tbody) return;
+  if (res.leads.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.style.textAlign = "center";
+    td.style.color = "var(--ink-muted)";
+    td.style.padding = "20px";
+    td.appendChild(document.createTextNode("Paste CSV rows with an "));
+    const code = document.createElement("code");
+    code.textContent = "email";
+    td.appendChild(code);
+    td.appendChild(document.createTextNode(' column or click "Load Synthetic Sample".'));
+    tr.appendChild(td);
+    tbody.replaceChildren(tr);
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  for (const l of res.leads) {
+    const tr = document.createElement("tr");
+
+    const tdLead = document.createElement("td");
+    const nameDiv = document.createElement("div");
+    nameDiv.className = "lead-name";
+    nameDiv.textContent = l.full_name;
+    const emailDiv = document.createElement("div");
+    emailDiv.className = "lead-email";
+    emailDiv.textContent = l.email;
+    tdLead.append(nameDiv, emailDiv);
+
+    const tdComp = document.createElement("td");
+    const compDiv = document.createElement("div");
+    compDiv.textContent = l.company || "—";
+    const phoneDiv = document.createElement("div");
+    phoneDiv.className = "lead-email";
+    phoneDiv.textContent = l.phone || "—";
+    tdComp.append(compDiv, phoneDiv);
+
+    const tdBudget = document.createElement("td");
+    tdBudget.className = "score-num";
+    tdBudget.textContent = "$" + l.budget.toLocaleString();
+
+    const tdScore = document.createElement("td");
+    tdScore.className = "score-num";
+    tdScore.textContent = l.score + "/100";
+
+    const tdTier = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.className = "tier-badge tier-" + l.tier;
+    badge.textContent = l.tier;
+    tdTier.appendChild(badge);
+
+    const tdReasons = document.createElement("td");
+    tdReasons.className = "reasons-text";
+    tdReasons.textContent = l.score_reasons || "Baseline nurture";
+
+    tr.append(tdLead, tdComp, tdBudget, tdScore, tdTier, tdReasons);
+    frag.appendChild(tr);
+  }
+  tbody.replaceChildren(frag);
+}
+
+function updateROI() {
+  const leads = Number(document.getElementById("leadsPerWeek").value);
+  const hrs = Number(document.getElementById("manualHours").value);
+  const rate = Number(document.getElementById("hourlyRate").value);
+  const deal = Number(document.getElementById("dealValue").value);
+  const close = Number(document.getElementById("closeRate").value);
+
+  document.getElementById("valLeads").textContent = leads + " / wk";
+  document.getElementById("valHours").textContent = hrs + " hrs";
+  document.getElementById("valRate").textContent = "$" + rate + " / hr";
+  document.getElementById("valDeal").textContent = "$" + deal.toLocaleString();
+  document.getElementById("valClose").textContent = close + "%";
+
+  const hrsSavedMo = hrs * 4.33 * 0.70;
+  const laborSavedMo = Math.round(hrsSavedMo * rate);
+  const recoveredMo = Math.round(leads * 4.33 * 0.02 * deal);
+  const paybackDays = laborSavedMo > 0 ? (29 / (laborSavedMo / 30)) : 99;
+  const totalImpact = laborSavedMo + recoveredMo;
+  const laborPct = totalImpact > 0 ? Math.max(4, Math.round((laborSavedMo / totalImpact) * 100)) : 50;
+
+  document.getElementById("outHoursSaved").textContent = hrsSavedMo.toFixed(1) + " hrs";
+  document.getElementById("outLaborSaved").textContent = "$" + laborSavedMo.toLocaleString();
+  document.getElementById("outRecovered").textContent = "$" + recoveredMo.toLocaleString();
+  document.getElementById("outPayback").textContent = paybackDays < 1 ? "< 1 day" : paybackDays.toFixed(1) + " days";
+  document.getElementById("outTotalImpact").textContent = "$" + totalImpact.toLocaleString() + " / mo";
+  document.getElementById("barLabor").style.width = laborPct + "%";
+  document.getElementById("barPipe").style.width = (100 - laborPct) + "%";
+}
+
+function exportCleanedCSV() {
+  if (!lastCleanedLeads.length) return;
+  const fields = ["full_name","first_name","last_name","email","domain","is_business_domain","phone","company","budget","company_size","source","message","score","tier","score_reasons"];
+  const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const lines = [fields.join(","), ...lastCleanedLeads.map(r => fields.map(f => esc(r[f])).join(","))];
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "forgebit_cleaned_leads.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+["leadsPerWeek","manualHours","hourlyRate","dealValue","closeRate"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateROI);
+});
+document.getElementById("csvInput").addEventListener("input", renderLeads);
+document.getElementById("btnSample").addEventListener("click", () => {
+  document.getElementById("csvInput").value = SYNTHETIC_SAMPLE_CSV;
+  renderLeads();
+});
+document.getElementById("btnClear").addEventListener("click", () => {
+  document.getElementById("csvInput").value = "";
+  renderLeads();
+});
+document.getElementById("btnExport").addEventListener("click", exportCleanedCSV);
+document.getElementById("fileUpload").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { document.getElementById("csvInput").value = reader.result; renderLeads(); };
+  reader.readAsText(file);
+});
+
+document.getElementById("csvInput").value = SYNTHETIC_SAMPLE_CSV;
+updateROI();
+renderLeads();
+  </script>
+</body>
+</html>
